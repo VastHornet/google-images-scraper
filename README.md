@@ -1,337 +1,122 @@
-[Google Images Scraper](https://apify.com/automation-lab/google-images-scraper?fpr=data)
+[Google Images Scraper](https://apify.com/scrape.badger/google-images-scraper?fpr=data)
 
 ## What does Google Images Scraper do?
 
-**Google Images Scraper** extracts image search results from [Google Images](https://images.google.com) at scale — no API key, no login, no rate limits from your end. Submit any search query and get back full-resolution image URLs, dimensions, and position data in structured JSON or CSV.
-
-The scraper supports all native Google Images filters: size, color, image type, usage rights, language, and country — letting you replicate exactly what you'd see in the browser, but programmatically and in bulk.
-
-Start your first search in under 2 minutes from the [Apify Store page](https://apify.com/automation-lab/google-images-scraper).
-
-## Who is it for?
-
-**📸 Creative Professionals & Designers**
-
-- Designers sourcing reference images, mood boards, or inspiration for client projects
-- Art directors collecting visual assets for presentations without manual downloading
-- Photographers researching competitive visual styles in their niche
-
-**🛒 E-commerce & Marketing Teams**
-
-- Product teams monitoring competitor product images across the web
-- Brand managers tracking where their product images appear online
-- Marketing agencies collecting visual content for social media campaigns
-
-**🔬 Researchers & Data Scientists**
-
-- Computer vision engineers building image classification datasets
-- Academic researchers studying visual trends and cultural imagery
-- AI/ML teams gathering labeled training data from Google's curated search results
-
-**🏢 Enterprise & SEO Teams**
-
-- SEO specialists checking which images rank for specific keywords
-- Digital asset managers auditing their brand's visual presence
-- Media monitoring teams tracking image distribution across news sources
+Scrape [Google Images](https://images.google.com) at scale with full filter support — size, colour, type, licence, time range. Each image tile is pushed as its own dataset record.
 
 ## Why use Google Images Scraper?
 
-- ✅ **No API key or Google Cloud account needed** — works immediately from the Apify platform
-- ✅ **Full filter support** — size, color, type, usage rights, language, country
-- ✅ **Batch queries** — search 10, 50, or 100 queries in a single run
-- ✅ **Up to 400 images per query** — via automatic scroll loading
-- ✅ **Structured output** — JSON, CSV, Excel, XML, JSONL (Apify handles format conversion)
-- ✅ **Direct download URLs** — full-resolution image URLs, not thumbnails
-- ✅ **Pay-per-result pricing** — no wasted spend on failed or empty searches
-- ✅ **Cloud-native** — runs on Apify's infrastructure, no local setup needed
-- ✅ **API + integrations** — plug into Zapier, Make, n8n, or call directly via REST API
+- **Full Google Images filter set.** Size, colour, type, licence, time — everything the web UI exposes.
+- **Direct `original` + `thumbnail` URLs.** No more clicking-through to grab the real image.
+- **200+ country domains + `safe`.** Local rankings, safe-search control.
+- **Pagination.** Up to 10 pages — stops early when Google runs out.
+- **Stream-friendly output.** Each image as its own record — ML pipeline friendly.
 
-## What data can you extract?
-
-Every image result includes the following fields:
+## What data can Google Images Scraper extract?
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `query` | string | The search query that produced this result |
-| `position` | number | Rank position in Google Images results (1-based) |
-| `imageUrl` | string | Full-resolution image URL (direct link to the image file) |
-| `imageWidth` | number | Image width in pixels |
-| `imageHeight` | number | Image height in pixels |
-
-**5 fields per image result.** Each query returns up to 400 results (Google's display limit). Multi-query runs produce separate result sets per query, all in one dataset.
-
-## How much does it cost to scrape Google Images?
-
-This Actor uses **pay-per-event** pricing — you pay only for images actually extracted.
-No monthly subscription. All Apify platform compute costs are **included**.
-
-|  | Free ($5 credit) | Starter ($29/mo) | Scale ($199/mo) | Business ($999/mo) |
-| --- | --- | --- | --- | --- |
-| **Per image** | $0.0023 | $0.002 | $0.00156 | $0.0012 |
-| **100 images** | $0.23 | $0.20 | $0.156 | $0.12 |
-| **1,000 images** | $2.30 | $2.00 | $1.56 | $1.20 |
-
-Higher-tier plans (Platinum, Diamond) receive additional volume discounts.
-
-**Run start fee:** $0.005 flat (all tiers) — covers browser initialization overhead.
-
-**Real-world cost examples:**
-
-| Search | Images | Duration | Cost (Free tier) |
-| --- | --- | --- | --- |
-| `cute puppies` ×20 results | 20 images | ~45s | ~$0.05 |
-| `laptop computer` ×100 results | 100 images | ~60s | ~$0.24 |
-| `sunset landscape photography` ×200 results | 200 images | ~90s | ~$0.47 |
-
-**Free plan estimate:** With $5 of starting credits, a new account can scrape approximately **2,000 images** before any payment. A typical session of 5 diverse searches × 100 images each costs about $1.00.
+| title | string | Image alt text / caption |
+| original | string | Full-resolution image URL |
+| thumbnail | string | Small thumbnail URL |
+| source | string | Host website |
+| link | string | Source page URL |
+| width / height | number | Image dimensions |
+| position | number | Rank within the page |
 
 ## How to scrape Google Images
 
-1. Open [Google Images Scraper](https://apify.com/automation-lab/google-images-scraper) on the Apify Store
-2. Click **Try for free** (no credit card required to start)
-3. In the **Search** section, enter your search queries — one per line (e.g., `golden retriever`, `cute kitten`, `sunset beach`)
-4. Set **Max images per query** — start with 20 for a test, up to 400 for bulk collection
-5. Optionally set filters in the **Filters** section: image size, color, type, or usage rights
-6. Optionally set **Language** and **Country** in the **Settings** section for localized results
-7. Click **Save & Run**
-8. Wait 30–90 seconds for results
-9. Click **Export** to download as JSON, CSV, Excel, or XML
+1. Click **Try for free**.
+2. Enter your query in `q`.
+3. Optional: set `imgsz` (size), `imgcolor` (colour), `imgtype` (type), `safe`.
+4. For licence / time filtering, use the `tbs` free-form string (Google's filter syntax).
+5. Set `max_pages` — each page is ≈ 100 images.
+6. Click **Start** — images stream into the dataset.
 
-**Input example — simple search:**
+## How much will it cost?
 
-```
-{
-    "queries": ["cute puppies"],
-    "maxResultsPerQuery": 20
-}
-```
+**$0.0015 per image (≈ $1.50 per 1,000 images).** One call per page; pages return ≈ 100 images each. A 3-page run pushes ~300 images for $0.45.
 
-**Input example — filtered search (large blue photos):**
+### Competitor benchmark
 
-```
-{
-    "queries": ["ocean landscape", "mountain sunrise"],
-    "maxResultsPerQuery": 100,
-    "imageSize": "large",
-    "imageColor": "blue",
-    "imageType": "photo"
-}
-```
-
-**Input example — Creative Commons only:**
-
-```
-{
-    "queries": ["cat photos free use"],
-    "maxResultsPerQuery": 50,
-    "usageRights": "creative_commons",
-    "safeSearch": "strict"
-}
-```
-
-## Input parameters
-
-| Parameter | Type | Default | Description |
+| Actor | Author | Price | Notes |
 | --- | --- | --- | --- |
-| `queries` | array | required | List of search queries. Each is searched separately. |
-| `maxResultsPerQuery` | integer | 100 | Max images to extract per query (1–500). |
-| `imageSize` | string | `""` (all) | Filter by size: `large`, `medium`, `icon`, `400x300`, `640x480`, `800x600`, `1024x768`, `2mp`–`70mp` |
-| `imageColor` | string | `""` (any) | Filter by color: `color`, `grayscale`, `transparent`, or specific color (red, blue, green…) |
-| `imageType` | string | `""` (any) | Filter by type: `photo`, `face`, `clipart`, `lineart`, `animated` |
-| `usageRights` | string | `""` (any) | Filter by license: `creative_commons` or `commercial` |
-| `safeSearch` | string | `moderate` | SafeSearch level: `off`, `moderate`, `strict` |
-| `language` | string | `en` | Language code for results (e.g., `en`, `es`, `de`, `fr`, `ja`) |
-| `country` | string | `""` (global) | Country code for localized results (e.g., `us`, `gb`, `de`, `jp`) |
+| hooli/google-images-scraper | hooli | $1.90-$3.50 / 1k (tier-gated) | Gold tier required for lowest price |
+| apify/google-search-scraper | Apify | ~$1.80 / 1k pages | Images as SERP block, not dedicated |
+| **scrape-badger/google-images-scraper** | **ScrapeBadger** | **$1.50 / 1k images** | **Flat, no tier gating** |
 
-## Output examples
+## Input
 
-**Sample output item (JSON):**
+Configure the run in the **Input** tab above, or pass a JSON object matching the fields below when calling the Actor via the Apify API.
 
-```
-{
-    "query": "cute puppies",
-    "position": 1,
-    "imageUrl": "https://example.com/images/golden-retriever-puppy.jpg",
-    "imageWidth": 1920,
-    "imageHeight": 1280
-}
-```
+| Field | Required | Description |
+| --- | --- | --- |
+| q | ✅ | Search query. |
+| gl / hl | — | Country + language. |
+| imgsz | — | `l` / `m` / `i` / `icon` — Google's size enum. |
+| imgcolor | — | `red`, `blue`, `transparent`, etc. |
+| imgtype | — | `face`, `photo`, `clipart`, `lineart`, `animated`. |
+| safe | — | `off` / `medium` / `high`. |
+| tbs | — | Free-form Google filter string (licence, time). |
+| max_pages | — | 1-10, default 3. |
 
-Results are saved to an Apify dataset and accessible via the **Overview** table view.
+## Output
 
-## Tips for best results
+Every successful run streams records into the run's dataset. Download as JSON, CSV, XML, Excel, or HTML from the **Dataset** tab; consume programmatically via the Apify API or webhooks.
 
-- 🎯 **Start small** — test with `maxResultsPerQuery: 20` before running 400-image batches. Google Images results are query-specific; verify your query returns what you expect.
-- 🔄 **Batch queries efficiently** — put all queries in one run rather than running the actor multiple times. Each run has a $0.005 start fee; batching saves on overhead.
-- 🌍 **Use country + language together** for localized results — e.g., `country: "de"` + `language: "de"` for German Google Images.
-- 🖼️ **Filter by image size** — for datasets or ML training, use `imageSize: "large"` or `imageSize: "2mp"` to skip low-quality thumbnails.
-- ⚖️ **For commercial use** — always filter by `usageRights: "commercial"` to respect copyright. Review individual image licenses before use.
-- 🔁 **Schedule recurring runs** — use Apify's scheduling to monitor how Google Images results change over time for brand monitoring or trend tracking.
-- ⚡ **For high volumes** — Scale plan ($199/mo) cuts per-image cost by 22%. Business plan ($999/mo) cuts it by 40%.
-
-## Integrations
-
-Google Images Scraper connects to **5,000+ apps** via Apify's built-in integrations:
-
-**📊 Google Images Scraper → Google Sheets**
-Automatically export image search results to a Google Sheet for team collaboration. Set up a webhook to update your sheet on every run — useful for agencies tracking client brand imagery.
-
-**🔔 Google Images Scraper → Slack**
-Alert your team when new images appear for a brand keyword. Schedule the scraper daily and compare results to detect new placements or unauthorized image usage.
-
-**⚙️ Google Images Scraper → Make / Zapier**
-Build no-code workflows: trigger a run on schedule, process the JSON output, and send image URLs to a CMS, asset manager, or email campaign tool. The REST API makes this straightforward with any automation platform.
-
-**🤖 Google Images Scraper → AI pipelines**
-Feed image URLs to downstream AI services (GPT-4 Vision, Google Vision API) for automatic classification, captioning, or content moderation — using Apify as the data collection layer.
-
-**🗓️ Scheduled monitoring**
-Schedule the scraper to run daily or weekly with the same queries. Compare dataset snapshots to track how image rankings change over time — useful for SEO and brand monitoring teams.
-
-## API usage
-
-Run Google Images Scraper programmatically using any HTTP client or the official Apify SDK.
-
-**Node.js (Apify client):**
-
-```
-import { ApifyClient } from 'apify-client';
-
-const client = new ApifyClient({ token: 'YOUR_APIFY_TOKEN' });
-
-const run = await client.actor('automation-lab/google-images-scraper').call({
-    queries: ['cute puppies', 'golden retriever'],
-    maxResultsPerQuery: 50,
-    imageSize: 'large',
-});
-
-const { items } = await client.dataset(run.defaultDatasetId).listItems();
-console.log(`Scraped ${items.length} images`);
-items.forEach(img => console.log(img.imageUrl, img.imageWidth, img.imageHeight));
-```
-
-**Python:**
-
-```
-from apify_client import ApifyClient
-
-client = ApifyClient(token='YOUR_APIFY_TOKEN')
-
-run = client.actor('automation-lab/google-images-scraper').call(run_input={
-    'queries': ['cute puppies', 'golden retriever'],
-    'maxResultsPerQuery': 50,
-    'imageSize': 'large',
-})
-
-for item in client.dataset(run['defaultDatasetId']).iterate_items():
-    print(item['imageUrl'], item['imageWidth'], item['imageHeight'])
-```
-
-**cURL:**
-
-```
-# Start a run
-curl -X POST "https://api.apify.com/v2/acts/automation-lab~google-images-scraper/runs?token=YOUR_TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "queries": ["cute puppies"],
-    "maxResultsPerQuery": 50
-  }'
-
-# Fetch results (replace DATASET_ID from the run response)
-curl "https://api.apify.com/v2/datasets/DATASET_ID/items?token=YOUR_TOKEN&format=json"
-```
-
-Replace `YOUR_APIFY_TOKEN` with your token from [Apify Console → Settings → Integrations](https://console.apify.com/account/integrations).
-
-## Use with AI agents via MCP
-
-Google Images Scraper is available as a tool for AI assistants that support the [Model Context Protocol (MCP)](https://docs.apify.com/platform/integrations/mcp).
-
-Add the Apify MCP server to your AI client — this gives you access to all Apify actors, including this one:
-
-### Setup for Claude Code
-
-```
-$claude mcp add --transport http apify "https://mcp.apify.com?tools=automation-lab/google-images-scraper"
-```
-
-### Setup for Claude Desktop, Cursor, or VS Code
-
-Add this to your MCP config file:
+Example record:
 
 ```
 {
-    "mcpServers": {
-        "apify": {
-            "url": "https://mcp.apify.com?tools=automation-lab/google-images-scraper"
-        }
-    }
+  "title": "Golden retriever puppy",
+  "original": "https://example.com/puppy.jpg",
+  "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:\u2026",
+  "source": "example.com",
+  "link": "https://example.com/puppies-article",
+  "width": 1920,
+  "height": 1080,
+  "position": 1
 }
 ```
 
-Your AI assistant will use OAuth to authenticate with your Apify account on first use.
+## Tips / Advanced options
 
-### Example prompts
+- **Always check the `original` URL is hot-linkable.** Some sources block direct access. Test with a HEAD request before bulk-downloading.
+- **For licence-safe images.** Use `tbs=il:cl` (Creative Commons only) — safer for commercial use.
+- **Use `imgsz: l` for ML training data.** Guaranteed ≥ 1 MP — avoids low-res thumbnails polluting your dataset.
+- **Dedupe by `original`.** Google occasionally returns the same image from multiple source pages.
 
-Once connected, try asking your AI assistant:
+## FAQ, Disclaimers, Support
 
-- "Use automation-lab/google-images-scraper to scrape 50 large photos of 'mountain sunrise' and give me a list of image URLs"
-- "Search Google Images for 'product photography white background' and filter for Creative Commons licensed results only"
-- "Find the top 100 Google Images results for 'AI robot illustration' and tell me which source domains appear most often"
+### Can I download the images?
 
-Learn more in the [Apify MCP documentation](https://docs.apify.com/platform/integrations/mcp).
+This actor returns URLs only. Use a separate Apify actor or a script to download — we keep actor runtime lean.
 
-## Legality
+### What's `tbs`?
 
-Google Images displays publicly indexed images. Scraping public search results is generally legal under fair use principles in most jurisdictions, as confirmed by the *hiQ v. LinkedIn* Ninth Circuit ruling and similar cases.
+Google's free-form filter string. `il:cl` for Creative Commons, `qdr:w` for past week. See Google's docs.
 
-**Important copyright considerations:**
+### Can I search by image (reverse)?
 
-- Google Images results link to third-party images — the images themselves may be copyrighted
-- Always check individual image licenses before commercial use
-- Use the `usageRights` filter to restrict results to Creative Commons or commercial-use images
-- This scraper collects image URLs and metadata, not the images themselves — downloading and using images is your responsibility
+Yes — use `google-lens-scraper` instead. This actor is text-search only.
 
-This Actor is designed for **ethical, lawful data collection**:
+### Why fewer images than `max_pages × 100`?
 
-- We do not circumvent paywalls or authentication
-- We respect robots.txt and rate limits
-- Users are responsible for complying with Google's Terms of Service and applicable copyright law
-- We recommend reviewing [Apify's web scraping legal guide](https://apify.com/web-scraping-legal-guide) before use
+Google sometimes returns fewer per page; the actor stops early when no more pages.
 
-## FAQ
+### Disclaimer
 
-**How fast does Google Images Scraper run?**
-A single query with 100 images typically completes in 45–90 seconds. Batch runs with 10 queries × 100 images finish in 5–10 minutes. Speed depends on Google's response time and the number of scroll cycles needed.
+This Actor scrapes public Google data only. You're responsible for compliance with Google's Terms of Service and any applicable data-protection laws (GDPR, CCPA, etc.) in your jurisdiction. ScrapeBadger does not store the scraped results — they are delivered directly to your Apify dataset.
 
-**How much does it cost for 1,000 images?**
-On the free tier: $2.30 (1,000 × $0.0023 + $0.005 start fee). On the Starter plan ($29/mo): $2.01. See the pricing table above for all tier comparisons.
+### Support
 
-**Why does Google Images Scraper return fewer images than I requested?**
-Google Images only shows results for queries with sufficient indexed content. Some niche or unusual queries may return fewer than 100 results regardless of `maxResultsPerQuery`. For most popular queries, you'll get the full count requested.
+Something not working? Open a ticket in the **Issues** tab above — we triage within one business day. Full API reference: [docs.scrapebadger.com](https://docs.scrapebadger.com).
 
-**Why are my results empty or is `imageUrl` blank for some items?**
-Google occasionally changes how results are rendered. If many results come back with empty `imageUrl`, this usually means Google served a CAPTCHA or consent page. Try re-running the actor — a different IP from Apify's pool usually resolves it. If the problem persists, check the `debug-page1` key in the run's key-value store for the raw HTML.
+### Related Actors
 
-**Can I filter for images with specific dimensions?**
-Google Images filters by size category (large, medium, icon) and minimum megapixels, not exact dimensions. Use `imageSize: "2mp"` or higher to get images with at least 2 megapixels (approximately 1920×1080). Exact pixel dimensions are in the output fields `imageWidth` and `imageHeight`.
+- [`google-lens-scraper`](https://apify.com/scrape-badger/google-lens-scraper) — Reverse image search (visual matches)
+- [`google-search-scraper`](https://apify.com/scrape-badger/google-search-scraper) — SERP with inline Images block
 
-**How does this compare to the Google Custom Search API?**
-The Google Custom Search API is limited to 100 results per day on the free tier and $5 per 1,000 queries on paid tiers — it does not provide full Google Images access. This scraper accesses the full Google Images UI with no query limits.
+### Powered by
 
-**Does this work for specific Google country versions (e.g., google.de)?**
-Yes — use the `country` parameter (e.g., `"de"`) and `language` parameter (e.g., `"de"`) together to get German Google Images results. The scraper targets `google.com` with locale parameters, which provides country-specific ranking.
-
-## Other scrapers you might find useful
-
-Looking for more data collection tools? Check out these related actors from automation-lab:
-
-- 🔍 [Google Jobs Scraper](https://apify.com/automation-lab/google-jobs-scraper) — scrape job listings from Google Jobs search results
-- 📰 [Open Library Scraper](https://apify.com/automation-lab/openlibrary-scraper) — search and extract book data from Open Library
-- 🎵 [MusicBrainz Scraper](https://apify.com/automation-lab/musicbrainz-scraper) — extract music metadata, albums, and artist info
-- 🛒 [Newegg Scraper](https://apify.com/automation-lab/newegg-scraper) — scrape product listings, prices, and specs from Newegg
-- 🐍 [PyPI Scraper](https://apify.com/automation-lab/pypi-scraper) — extract Python package data and dependency info from PyPI
-- 📦 [npm Scraper](https://apify.com/automation-lab/npm-scraper) — scrape npm package metadata, downloads, and version history
-- 🔬 [Semantic Scholar Scraper](https://apify.com/automation-lab/semantic-scholar-scraper) — extract academic papers, citations, and author data
-- 🌍 [REST Countries Scraper](https://apify.com/automation-lab/rest-countries-scraper) — fetch country data, flags, currencies, and languages
+[ScrapeBadger](https://scrapebadger.com) — Google-optimised residential proxy pool + browser-farm fallback, 99.7% uptime, unmetered bandwidth. No CAPTCHAs reach you.
